@@ -1,0 +1,51 @@
+#ifndef CORE_HPP
+#define CORE_HPP
+
+#include <cctype>    // tolower()
+#include <iostream>
+#include <string>
+
+#include "Chrono.hpp"
+#include "peque-image-manager/RGBPixelXY.hpp"
+#include "peque-image-manager/TinyImageJM.hpp"
+
+// Core controls the program. Every cout / cin and every file access lives here
+// and never inside a data structure, because the assignment forbids input,
+// output and file management inside a DS implementation.
+//
+// State after sprint 1: stage 1 asks for a BMP, loads it with the library of the
+// teacher and reports it, and the menu of stage 2 exists with its four options.
+// The data structures A (stack), B (list of lists), C (list of hash tables),
+// D (hash table) and the tree T are the next sprints; the menu options that
+// need them say so instead of pretending to work.
+class Core
+{
+    std::string fileName;   // what the user typed, for example "small.bmp"
+    int width;              // pixels per row, reported by the library
+    int height;             // number of rows, reported by the library
+    TinyImageJM* image;     // the library object. Core creates it and deletes it.
+
+    // ---- stage 1: image loading ------------------------------------------
+    bool askImageAndLoad();                   // asks until a BMP really loads
+    bool hasBmpExtension(std::string p_name);  // only BMP images are accepted
+    void showImageInfo();
+    void scanPixels();                        // baseline measurement, see Core.cpp
+
+    // ---- stage 2: menu ----------------------------------------------------
+    void showMenu();
+    void searchInAllStructures();   // option 1: needs A, B, C and D
+    void searchInListOfTables();    // option 2: needs C, builds the tree T
+    void otherOperation();          // option 3: assigned by the teacher
+    void printPending(std::string p_what, std::string p_needs);
+
+    // ---- helpers ----------------------------------------------------------
+    int askNumber(std::string p_text, int p_min, int p_max);
+
+public:
+    Core();
+    ~Core();
+
+    void run();
+};
+
+#endif // CORE_HPP

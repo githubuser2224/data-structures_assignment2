@@ -1,10 +1,15 @@
-#include <iostream>
-#include "Pixel.hpp"
+// Data Structures - Lab Assignment 2
+// Kaito Snezhko, Ana Gasperov
+//
+// The only function of the program. It just creates the object that controls
+// everything else (rule: "there will be only one function in your program, the
+// main function, and it will contain only the creation of an object").
 
-int main() {
-    Pixel pixel{255, 0, 0, 2, 1};
+#include "Core.hpp"
 
-    std::cout << "RGB (" << int(pixel.red) << ", "
-              << int(pixel.green) << ", " << int(pixel.blue)
-              << ") at (" << pixel.x << ", " << pixel.y << ")\n";
+int main()
+{
+    Core core;
+    core.run();
+    return 0;
 }

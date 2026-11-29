@@ -93,8 +93,11 @@
     </Configuration>
   </Settings>
   <VirtualDirectory Name="src">
-    <File Name="Pixel.hpp"/>
     <File Name="main.cpp"/>
+    <File Name="Core.hpp"/>
+    <File Name="Core.cpp"/>
+    <File Name="Chrono.hpp"/>
+    <File Name="Chrono.cpp"/>
     <VirtualDirectory Name="peque-image-manager">
       <File Name="peque-image-manager/TinyImageJM.hpp"/>
       <File Name="peque-image-manager/TinyImageJM.cpp"/>

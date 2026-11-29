@@ -1,0 +1,277 @@
+#include "Core.hpp"
+
+// Nothing is loaded when the object is created.
+Core::Core()
+{
+    fileName = "";
+    width = 0;
+    height = 0;
+    image = nullptr;
+}
+
+// This destructor is the "clean all allocated memory" of menu option 4. Today it
+// only owns the library object; the pixels and the structures A, B, C, D and T
+// will be released here too, each pixel exactly once.
+Core::~Core()
+{
+    if (image != nullptr)
+    {
+        delete image;    // the library destructor frees the image block itself
+        image = nullptr;
+    }
+
+    std::cout << "All allocated memory released." << std::endl;
+}
+
+void Core::run()
+{
+    std::cout << "=== DATA STRUCTURES - LAB ASSIGNMENT 2 ===" << std::endl;
+    std::cout << "Linear and non-linear data structures over the pixels of a BMP image."
+              << std::endl;
+
+    if (askImageAndLoad())
+    {
+        showImageInfo();
+        scanPixels();
+
+        // SPRINT 2: buildStackA();         DS A, stack, one node per pixel
+        // SPRINT 2: buildListOfListsB();   DS B, one list per row
+        // SPRINT 3: buildListOfTablesC();  DS C, one hash table per row
+        // SPRINT 3: buildTableD();         DS D, one hash table for the image
+        // All four keep pointers to the same pixel objects, which Core owns.
+
+        showMenu();
+    }
+    else
+    {
+        std::cout << std::endl << "No image was loaded, there is nothing to do." << std::endl;
+    }
+}
+
+// Asks for a file name until an image is loaded, or until the user types q.
+// The library reports what went wrong, so a wrong name is not fatal.
+bool Core::askImageAndLoad()
+{
+    bool loaded = false;
+    bool quit = false;
+
+    while (!loaded && !quit)
+    {
+        std::cout << std::endl << "Name of the BMP image (q to quit): ";
+        std::cin >> fileName;
+
+        if (std::cin.eof() || fileName == "q")
+        {
+            quit = true;
+        }
+        else if (!hasBmpExtension(fileName))
+        {
+            std::cout << "  Only BMP images are accepted: the name must end in .bmp"
+                      << std::endl;
+        }
+        else
+        {
+            image = new TinyImageJM(fileName);
+
+            if (image->loadImageFromDisk())
+            {
+                width = image->getWidth();
+                height = image->getHeight();
+                loaded = true;
+            }
+            else
+            {
+                std::cout << "  Could not load it: " << image->getInternalError() << std::endl;
+                delete image;      // ask again with a fresh object
+                image = nullptr;
+            }
+        }
+    }
+
+    return loaded;
+}
+
+// True when the name ends in .bmp, in capitals or not. The library checks the
+// two "BM" bytes as well, this only rejects obvious mistakes early.
+bool Core::hasBmpExtension(std::string p_name)
+{
+    bool result = false;
+    std::string ending = ".bmp";
+
+    if (p_name.length() > ending.length())
+    {
+        std::string tail = p_name.substr(p_name.length() - ending.length());
+
+        for (unsigned int i = 0; i < tail.length(); i++)
+        {
+            tail[i] = (char)std::tolower(tail[i]);
+        }
+
+        result = (tail == ending);
+    }
+
+    return result;
+}
+
+void Core::showImageInfo()
+{
+    std::cout << std::endl << "--- STAGE 1: image loaded ---" << std::endl;
+    std::cout << "  file:    " << fileName << std::endl;
+    std::cout << "  size:    " << width << " x " << height << " pixels" << std::endl;
+    std::cout << "  pixels:  " << (long long)width * (long long)height << std::endl;
+    std::cout << "  padding: " << (width % 4) << " byte(s) per row, skipped by the library"
+              << std::endl;
+}
+
+// Baseline measurement of sprint 1: read every pixel once, without storing it
+// anywhere. It proves that the library, the loop order (row by row) and the
+// timer work, and it gives us the pure reading cost to compare the cost of
+// filling A, B, C and D against. One single pixel object is reused on purpose,
+// so this measurement allocates nothing.
+// The sum R+G+B printed here is the key the hash tables of C and D will use, so
+// its range (0 to 765) is worth seeing for the real images.
+void Core::scanPixels()
+{
+    Chrono chrono;
+    RGBPixelXY pixel;        // reused; its own x and y stay 0, only the colour is read
+    long long pixelCount = 0;
+    long long sumOfSums = 0;
+    int sumMin = 765;
+    int sumMax = 0;
+
+    std::cout << std::endl << "--- baseline: reading every pixel once, no DS yet ---"
+              << std::endl;
+
+    chrono.start();
+
+    for (int y = 0; y < height; y++)          // row by row, as stage 1 demands
+    {
+        for (int x = 0; x < width; x++)       // and every pixel of the row
+        {
+            if (pixel.getFromRaw(image->getImagePointertoInternal(), width, height, x, y))
+            {
+                int sum = (int)pixel.getR() + (int)pixel.getG() + (int)pixel.getB();
+
+                sumOfSums = sumOfSums + sum;
+
+                if (sum < sumMin)
+                {
+                    sumMin = sum;
+                }
+
+                if (sum > sumMax)
+                {
+                    sumMax = sum;
+                }
+
+                pixelCount++;
+            }
+        }
+    }
+
+    long long nanos = chrono.elapsedNanos();
+
+    std::cout << "  pixels read:   " << pixelCount << std::endl;
+    std::cout << "  time:          " << nanos << " ns" << std::endl;
+
+    if (pixelCount > 0)
+    {
+        std::cout << "  per pixel:     " << (nanos / pixelCount) << " ns" << std::endl;
+        std::cout << "  R+G+B:         min " << sumMin << ", max " << sumMax
+                  << ", average " << (sumOfSums / pixelCount) << std::endl;
+    }
+}
+
+// The menu of stage 2. It repeats until the user chooses Exit. A menu loop is
+// not relevant for the efficiency study (addendum A): it processes one option at
+// a time and the program waits for the user, not the other way round.
+void Core::showMenu()
+{
+    int option = 0;
+
+    do
+    {
+        std::cout << std::endl << "--- STAGE 2: menu ---" << std::endl;
+        std::cout << "  1. Search the first pixel with a given R+G+B in A, B, C and D"
+                  << std::endl;
+        std::cout << "  2. Search in C and build the ordered binary tree T" << std::endl;
+        std::cout << "  3. Other (operation assigned by the teacher)" << std::endl;
+        std::cout << "  4. Exit" << std::endl;
+
+        option = askNumber("  Option: ", 1, 4);
+
+        if (option == 1)
+        {
+            searchInAllStructures();
+        }
+        else if (option == 2)
+        {
+            searchInListOfTables();
+        }
+        else if (option == 3)
+        {
+            otherOperation();
+        }
+    }
+    while (option != 4);
+
+    std::cout << std::endl << "Exit chosen." << std::endl;
+}
+
+void Core::searchInAllStructures()
+{
+    printPending("Search in A, B, C and D with one time measurement per structure",
+                 "the four data structures of stage 1");
+}
+
+void Core::searchInListOfTables()
+{
+    printPending("Search in C and insertion of the pixels found into the tree T",
+                 "DS C and the binary search tree");
+}
+
+// The operation of this option is assigned per group by the teacher over
+// Blackboard. Until the answer arrives the option exists but does nothing, so
+// the menu already has the shape the assignment asks for.
+void Core::otherOperation()
+{
+    printPending("Other", "the operation assigned by the teacher over Blackboard");
+}
+
+void Core::printPending(std::string p_what, std::string p_needs)
+{
+    std::cout << "  not implemented yet: " << p_what << std::endl;
+    std::cout << "  waiting for: " << p_needs << std::endl;
+}
+
+// Asks for a number and does not give up until it is inside the range. Letters
+// are cleared from cin, end of input counts as the last option, which is Exit.
+int Core::askNumber(std::string p_text, int p_min, int p_max)
+{
+    int number = p_min - 1;
+
+    while (number < p_min || number > p_max)
+    {
+        std::cout << p_text;
+        std::cin >> number;
+
+        if (std::cin.eof())
+        {
+            number = p_max;
+        }
+        else if (std::cin.fail())
+        {
+            std::cin.clear();
+            std::cin.ignore(1000, '\n');
+            number = p_min - 1;
+        }
+
+        if (number < p_min || number > p_max)
+        {
+            std::cout << "  Please type a number from " << p_min << " to " << p_max
+                      << std::endl;
+        }
+    }
+
+    return number;
+}
