@@ -5,3 +5,18 @@ build-*/
 *.obj
 *.mk
 Makefile
+
+# CodeLite session state (per machine, per user)
+*.session
+*.tags
+
+# tooling: clangd and friends regenerate these
+compile_commands.json
+compile_flags.txt
+.cache/
+
+# build output
+*.out
+
+# macOS
+.DS_Store
