@@ -98,6 +98,10 @@
     <File Name="Core.cpp"/>
     <File Name="Chrono.hpp"/>
     <File Name="Chrono.cpp"/>
+    <File Name="StackNode.hpp"/>
+    <File Name="StackNode.cpp"/>
+    <File Name="StackDS.hpp"/>
+    <File Name="StackDS.cpp"/>
     <VirtualDirectory Name="peque-image-manager">
       <File Name="peque-image-manager/TinyImageJM.hpp"/>
       <File Name="peque-image-manager/TinyImageJM.cpp"/>

@@ -6,6 +6,7 @@
 #include <string>
 
 #include "Chrono.hpp"
+#include "StackDS.hpp"
 #include "peque-image-manager/RGBPixelXY.hpp"
 #include "peque-image-manager/TinyImageJM.hpp"
 
@@ -24,12 +25,15 @@ class Core
     int width;              // pixels per row, reported by the library
     int height;             // number of rows, reported by the library
     TinyImageJM* image;     // the library object. Core creates it and deletes it.
+    StackDS stackA;         // DS A: every pixel, pushed row by row
+    long long pixelsInA;    // counted while A is built, the stack keeps no size
 
     // ---- stage 1: image loading ------------------------------------------
     bool askImageAndLoad();                   // asks until a BMP really loads
     bool hasBmpExtension(std::string p_name);  // only BMP images are accepted
     void showImageInfo();
     void scanPixels();                        // baseline measurement, see Core.cpp
+    void buildStackA();                       // DS A
 
     // ---- stage 2: menu ----------------------------------------------------
     void showMenu();
@@ -37,6 +41,9 @@ class Core
     void searchInListOfTables();    // option 2: needs C, builds the tree T
     void otherOperation();          // option 3: assigned by the teacher
     void printPending(std::string p_what, std::string p_needs);
+
+    // ---- memory ------------------------------------------------------------
+    void releasePixels();   // deletes the pixel objects, exactly once each
 
     // ---- helpers ----------------------------------------------------------
     int askNumber(std::string p_text, int p_min, int p_max);

@@ -7,13 +7,16 @@ Core::Core()
     width = 0;
     height = 0;
     image = nullptr;
+    pixelsInA = 0;
 }
 
-// This destructor is the "clean all allocated memory" of menu option 4. Today it
-// only owns the library object; the pixels and the structures A, B, C, D and T
-// will be released here too, each pixel exactly once.
+// This destructor is the "clean all allocated memory" of menu option 4. The
+// pixels are released here, each one exactly once, and after them the library
+// object. The structures free their own nodes in their own destructors.
 Core::~Core()
 {
+    releasePixels();
+
     if (image != nullptr)
     {
         delete image;    // the library destructor frees the image block itself
@@ -34,7 +37,8 @@ void Core::run()
         showImageInfo();
         scanPixels();
 
-        // SPRINT 2: buildStackA();         DS A, stack, one node per pixel
+        buildStackA();                   // DS A, stack, one node per pixel
+
         // SPRINT 2: buildListOfListsB();   DS B, one list per row
         // SPRINT 3: buildListOfTablesC();  DS C, one hash table per row
         // SPRINT 3: buildTableD();         DS D, one hash table for the image
@@ -179,6 +183,77 @@ void Core::scanPixels()
         std::cout << "  per pixel:     " << (nanos / pixelCount) << " ns" << std::endl;
         std::cout << "  R+G+B:         min " << sumMin << ", max " << sumMax
                   << ", average " << (sumOfSums / pixelCount) << std::endl;
+    }
+}
+
+// DS A: one pixel object per point of the image, pushed in reading order, row
+// by row. The pixel objects are created here because Core owns them: A, B, C and
+// D will all point to these same objects instead of copying them, which keeps
+// four structures over the same image affordable.
+// The measured time is the cost of 640000 allocations plus 640000 pushes; the
+// baseline above is the same walk without storing anything, so the difference is
+// the price of the data structure itself.
+void Core::buildStackA()
+{
+    Chrono chrono;
+
+    std::cout << std::endl << "--- DS A: stack with every pixel ---" << std::endl;
+
+    chrono.start();
+
+    for (int y = 0; y < height; y++)          // row by row, as stage 1 demands
+    {
+        for (int x = 0; x < width; x++)       // and every pixel of the row
+        {
+            RGBPixelXY* pixel = new RGBPixelXY(x, y);
+
+            pixel->getFromRaw(image->getImagePointertoInternal(), width, height, x, y);
+            stackA.push(pixel);
+            pixelsInA++;
+        }
+    }
+
+    long long nanos = chrono.elapsedNanos();
+    RGBPixelXY* topPixel = stackA.top();
+
+    std::cout << "  pixels pushed: " << pixelsInA << std::endl;
+    std::cout << "  time:          " << nanos << " ns" << std::endl;
+
+    if (pixelsInA > 0)
+    {
+        std::cout << "  per pixel:     " << (nanos / pixelsInA) << " ns" << std::endl;
+    }
+
+    if (topPixel != nullptr)
+    {
+        std::cout << "  top of stack:  (" << topPixel->getX() << ", " << topPixel->getY()
+                  << ")  R " << (int)topPixel->getR()
+                  << "  G " << (int)topPixel->getG()
+                  << "  B " << (int)topPixel->getB()
+                  << "   (the pixel pushed last)" << std::endl;
+    }
+}
+
+// The pixel objects are shared by all the data structures, so exactly one place
+// may delete them, otherwise the same address would be freed more than once.
+// That place is the stack A: it holds every pixel exactly once and no operation
+// of the program ever empties it. B, C, D and the tree T only delete their own
+// nodes.
+void Core::releasePixels()
+{
+    long long released = 0;
+
+    while (!stackA.isEmpty())
+    {
+        RGBPixelXY* pixel = stackA.pop();
+
+        delete pixel;
+        released++;
+    }
+
+    if (released > 0)
+    {
+        std::cout << "  pixels released: " << released << std::endl;
     }
 }
 
