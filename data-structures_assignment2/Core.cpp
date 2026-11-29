@@ -38,8 +38,7 @@ void Core::run()
         scanPixels();
 
         buildStackA();                   // DS A, stack, one node per pixel
-
-        // SPRINT 2: buildListOfListsB();   DS B, one list per row
+        buildListOfListsB();             // DS B, one list per row
         // SPRINT 3: buildListOfTablesC();  DS C, one hash table per row
         // SPRINT 3: buildTableD();         DS D, one hash table for the image
         // All four keep pointers to the same pixel objects, which Core owns.
@@ -232,6 +231,90 @@ void Core::buildStackA()
                   << "  B " << (int)topPixel->getB()
                   << "   (the pixel pushed last)" << std::endl;
     }
+}
+
+// DS B: a list of lists, one row of the image per row of the outer list.
+//
+// B is filled from A and creates no new pixel objects, because every structure
+// of stage 1 has to hold the same pixels. A stack can only be read from its
+// top, so the pixels are first moved to a temporary stack, which turns the
+// order around and puts the first pixel of the image on top. Reading that
+// temporary stack then gives the pixels in reading order: every pixel goes into
+// its row of B and at the same time back onto A, so A is exactly as it was
+// before. That is 2*N pops and 2*N pushes, so still O(N), and not one byte of
+// extra pixel memory.
+//
+// A new row starts whenever the y coordinate changes, which is why the rows of
+// B end up in the same order as the rows of the image.
+void Core::buildListOfListsB()
+{
+    Chrono chrono;
+    StackDS helper;        // temporary, to read A without losing it
+    RowList* currentRow = nullptr;
+    long long pixelsInB = 0;
+    long long restored = 0;
+    int lastY = -1;
+
+    std::cout << std::endl << "--- DS B: list of lists (rows and pixels) ---" << std::endl;
+
+    chrono.start();
+
+    while (!stackA.isEmpty())
+    {
+        helper.push(stackA.pop());
+    }
+
+    while (!helper.isEmpty())
+    {
+        RGBPixelXY* pixel = helper.pop();
+
+        if ((int)pixel->getY() != lastY)
+        {
+            currentRow = new RowList();      // the image list owns this row
+            imageListB.addRow(currentRow);
+            lastY = (int)pixel->getY();
+        }
+
+        currentRow->insertEnd(pixel);
+        pixelsInB++;
+
+        stackA.push(pixel);                  // put A back together
+        restored++;
+    }
+
+    long long nanos = chrono.elapsedNanos();
+    RowList* firstRow = imageListB.getFirstRow();
+
+    std::cout << "  rows:          " << imageListB.getNumRows() << std::endl;
+    std::cout << "  pixels:        " << pixelsInB << std::endl;
+
+    if (firstRow != nullptr)
+    {
+        ListNode* firstNode = firstRow->getFirstNode();
+
+        std::cout << "  first row:     " << firstRow->getSize() << " pixels" << std::endl;
+
+        // proof that the rows and the pixels inside them are in reading order
+        if (firstNode != nullptr)
+        {
+            RGBPixelXY* firstPixel = firstNode->getPixel();
+
+            std::cout << "  first pixel:   (" << firstPixel->getX() << ", "
+                      << firstPixel->getY() << ")  R " << (int)firstPixel->getR()
+                      << "  G " << (int)firstPixel->getG()
+                      << "  B " << (int)firstPixel->getB() << std::endl;
+        }
+    }
+
+    std::cout << "  time:          " << nanos << " ns" << std::endl;
+
+    if (pixelsInB > 0)
+    {
+        std::cout << "  per pixel:     " << (nanos / pixelsInB) << " ns" << std::endl;
+    }
+
+    std::cout << "  stack A:       " << restored << " pixels pushed back, A is unchanged"
+              << std::endl;
 }
 
 // The pixel objects are shared by all the data structures, so exactly one place

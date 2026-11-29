@@ -6,6 +6,7 @@
 #include <string>
 
 #include "Chrono.hpp"
+#include "ImageList.hpp"
 #include "StackDS.hpp"
 #include "peque-image-manager/RGBPixelXY.hpp"
 #include "peque-image-manager/TinyImageJM.hpp"
@@ -27,6 +28,7 @@ class Core
     TinyImageJM* image;     // the library object. Core creates it and deletes it.
     StackDS stackA;         // DS A: every pixel, pushed row by row
     long long pixelsInA;    // counted while A is built, the stack keeps no size
+    ImageList imageListB;   // DS B: one list per row, the pixels of the row inside
 
     // ---- stage 1: image loading ------------------------------------------
     bool askImageAndLoad();                   // asks until a BMP really loads
@@ -34,6 +36,7 @@ class Core
     void showImageInfo();
     void scanPixels();                        // baseline measurement, see Core.cpp
     void buildStackA();                       // DS A
+    void buildListOfListsB();                 // DS B, filled from A
 
     // ---- stage 2: menu ----------------------------------------------------
     void showMenu();

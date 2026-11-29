@@ -102,12 +102,21 @@
     <File Name="StackNode.cpp"/>
     <File Name="StackDS.hpp"/>
     <File Name="StackDS.cpp"/>
+    <File Name="ListNode.hpp"/>
+    <File Name="ListNode.cpp"/>
+    <File Name="RowList.hpp"/>
+    <File Name="RowList.cpp"/>
+    <File Name="ImageList.hpp"/>
+    <File Name="ImageList.cpp"/>
     <VirtualDirectory Name="peque-image-manager">
       <File Name="peque-image-manager/TinyImageJM.hpp"/>
       <File Name="peque-image-manager/TinyImageJM.cpp"/>
       <File Name="peque-image-manager/RGBPixelXY.hpp"/>
       <File Name="peque-image-manager/RGBPixelXY.cpp"/>
     </VirtualDirectory>
+  </VirtualDirectory>
+  <VirtualDirectory Name="docs">
+    <File Name="PROGRESS.md"/>
   </VirtualDirectory>
   <VirtualDirectory Name="test-images">
     <File Name="small.bmp"/>
