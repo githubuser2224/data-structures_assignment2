@@ -95,5 +95,16 @@
   <VirtualDirectory Name="src">
     <File Name="Pixel.hpp"/>
     <File Name="main.cpp"/>
+    <VirtualDirectory Name="peque-image-manager">
+      <File Name="peque-image-manager/TinyImageJM.hpp"/>
+      <File Name="peque-image-manager/TinyImageJM.cpp"/>
+      <File Name="peque-image-manager/RGBPixelXY.hpp"/>
+      <File Name="peque-image-manager/RGBPixelXY.cpp"/>
+    </VirtualDirectory>
+  </VirtualDirectory>
+  <VirtualDirectory Name="test-images">
+    <File Name="small.bmp"/>
+    <File Name="mid.bmp"/>
+    <File Name="pad-test-150x100.bmp"/>
   </VirtualDirectory>
 </CodeLite_Project>
