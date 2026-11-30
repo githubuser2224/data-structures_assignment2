@@ -388,12 +388,28 @@ void Core::searchInListOfTables()
                  "DS C and the binary search tree");
 }
 
-// The operation of this option is assigned per group by the teacher over
-// Blackboard. Until the answer arrives the option exists but does nothing, so
-// the menu already has the shape the assignment asks for.
+
 void Core::otherOperation()
 {
-    printPending("Other", "the operation assigned by the teacher over Blackboard");
+    const unsigned int middleX = width / 2;
+    const unsigned int middleY = height / 2;
+    long long counts[2][2] = {};
+
+    for (RowList* row = imageListB.getFirstRow(); row != nullptr; row = row->getNextRow())
+    {
+        for (ListNode* node = row->getFirstNode(); node != nullptr; node = node->getNext())
+        {
+            RGBPixelXY* pixel = node->getPixel();
+            int column = pixel->getX() < middleX ? 0 : 1;
+            int rowIndex = pixel->getY() < middleY ? 0 : 1;
+
+            counts[rowIndex][column]++;
+        }
+    }
+
+    std::cout << "Pixels per quadrant:\n"
+              << counts[0][0] << ' ' << counts[0][1] << '\n'
+              << counts[1][0] << ' ' << counts[1][1] << '\n';
 }
 
 void Core::printPending(std::string p_what, std::string p_needs)
