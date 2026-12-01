@@ -1,4 +1,5 @@
 #include "Core.hpp"
+#include <memory>
 
 // Nothing is loaded when the object is created.
 Core::Core()
@@ -388,11 +389,63 @@ void Core::searchInListOfTables()
                  "DS C and the binary search tree");
 }
 
+namespace
+{
+struct QuadrantNode
+{
+    unsigned int x;
+    unsigned int y;
+    unsigned int width;
+    unsigned int height;
+    std::unique_ptr<QuadrantNode> children[4];
+
+    QuadrantNode(unsigned int x, unsigned int y,
+                 unsigned int width, unsigned int height)
+        : x(x), y(y), width(width), height(height)
+    {
+    }
+};
+
+bool splitQuadrant(QuadrantNode& node)
+{
+    if (node.width < 2 || node.height < 2)
+    {
+        return false;
+    }
+
+    const unsigned int left = node.width / 2;
+    const unsigned int top = node.height / 2;
+    const unsigned int right = node.width - left;
+    const unsigned int bottom = node.height - top;
+
+    node.children[0].reset(new QuadrantNode(node.x, node.y, left, top));
+    node.children[1].reset(new QuadrantNode(node.x + left, node.y, right, top));
+    node.children[2].reset(new QuadrantNode(node.x, node.y + top, left, bottom));
+    node.children[3].reset(new QuadrantNode(node.x + left, node.y + top, right, bottom));
+
+    return true;
+}
+}
 
 void Core::otherOperation()
 {
-    const unsigned int middleX = width / 2;
-    const unsigned int middleY = height / 2;
+        QuadrantNode root(0, 0, width, height);
+
+    if (!splitQuadrant(root))
+    {
+        std::cout << "Image is too small to split into four quadrants.\n";
+        return;
+    }
+
+    for (const auto& child : root.children)
+    {
+        std::cout << "Quadrant at (" << child->x << ", " << child->y << "): "
+                  << child->width << " x " << child->height << '\n';
+    }
+
+    const unsigned int middleX = root.children[1]->x;
+    const unsigned int middleY = root.children[2]->y;
+        
     long long counts[2][2] = {};
 
     for (RowList* row = imageListB.getFirstRow(); row != nullptr; row = row->getNextRow())
