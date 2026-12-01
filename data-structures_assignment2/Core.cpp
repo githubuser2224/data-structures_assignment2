@@ -437,10 +437,22 @@ void Core::otherOperation()
         return;
     }
 
-    for (const auto& child : root.children)
+        for (auto& child : root.children)
     {
+        if (!splitQuadrant(*child))
+        {
+            std::cout << "Image is too small for two levels of subdivision.\n";
+            return;
+        }
+
         std::cout << "Quadrant at (" << child->x << ", " << child->y << "): "
                   << child->width << " x " << child->height << '\n';
+
+        for (const auto& leaf : child->children)
+        {
+            std::cout << "  Leaf at (" << leaf->x << ", " << leaf->y << "): "
+                      << leaf->width << " x " << leaf->height << '\n';
+        }
     }
 
     const unsigned int middleX = root.children[1]->x;
