@@ -1,3 +1,4 @@
+#include <cstdlib>
 #include "Core.hpp"
 #include <memory>
 
@@ -398,6 +399,7 @@ struct QuadrantNode
     unsigned int width;
     unsigned int height;
     std::unique_ptr<QuadrantNode> children[4];
+    std::unique_ptr<unsigned char, decltype(&std::free)> pixels{nullptr, &std::free};
 
     QuadrantNode(unsigned int x, unsigned int y,
                  unsigned int width, unsigned int height)
@@ -425,11 +427,17 @@ bool splitQuadrant(QuadrantNode& node)
 
     return true;
 }
+QuadrantNode& quadrantForPixel(QuadrantNode& node, unsigned int x, unsigned int y)
+{
+    const int column = x < node.children[1]->x ? 0 : 1;
+    const int row = y < node.children[2]->y ? 0 : 1;
+    return *node.children[row * 2 + column];
+}
 }
 
 void Core::otherOperation()
 {
-        QuadrantNode root(0, 0, width, height);
+    QuadrantNode root(0, 0, width, height);
 
     if (!splitQuadrant(root))
     {
@@ -437,7 +445,7 @@ void Core::otherOperation()
         return;
     }
 
-        for (auto& child : root.children)
+    for (auto& child : root.children)
     {
         if (!splitQuadrant(*child))
         {
@@ -445,36 +453,49 @@ void Core::otherOperation()
             return;
         }
 
-        std::cout << "Quadrant at (" << child->x << ", " << child->y << "): "
-                  << child->width << " x " << child->height << '\n';
-
         for (const auto& leaf : child->children)
         {
+            const std::size_t pixelCount =
+                static_cast<std::size_t>(leaf->width) * leaf->height;
+            leaf->pixels.reset(static_cast<unsigned char*>(std::calloc(pixelCount, 3)));
+
+            if (!leaf->pixels)
+            {
+                std::cout << "Could not allocate memory for a leaf image.\n";
+                return;
+            }
+
             std::cout << "  Leaf at (" << leaf->x << ", " << leaf->y << "): "
                       << leaf->width << " x " << leaf->height << '\n';
         }
     }
 
-    const unsigned int middleX = root.children[1]->x;
-    const unsigned int middleY = root.children[2]->y;
-        
-    long long counts[2][2] = {};
+    std::size_t copiedPixels = 0;
 
     for (RowList* row = imageListB.getFirstRow(); row != nullptr; row = row->getNextRow())
     {
         for (ListNode* node = row->getFirstNode(); node != nullptr; node = node->getNext())
         {
             RGBPixelXY* pixel = node->getPixel();
-            int column = pixel->getX() < middleX ? 0 : 1;
-            int rowIndex = pixel->getY() < middleY ? 0 : 1;
+            const unsigned int x = pixel->getX();
+            const unsigned int y = pixel->getY();
 
-            counts[rowIndex][column]++;
+            QuadrantNode& quadrant = quadrantForPixel(root, x, y);
+            QuadrantNode& leaf = quadrantForPixel(quadrant, x, y);
+
+            if (!pixel->setIntoRaw(leaf.pixels.get(), leaf.width, leaf.height,
+                                   x - leaf.x, y - leaf.y))
+            {
+                std::cout << "Could not copy a pixel into its leaf image.\n";
+                return;
+            }
+
+            copiedPixels++;
         }
     }
 
-    std::cout << "Pixels per quadrant:\n"
-              << counts[0][0] << ' ' << counts[0][1] << '\n'
-              << counts[1][0] << ' ' << counts[1][1] << '\n';
+    std::cout << "Pixels copied to leaves: " << copiedPixels
+              << " / " << static_cast<std::size_t>(width) * height << '\n';
 }
 
 void Core::printPending(std::string p_what, std::string p_needs)
