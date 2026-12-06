@@ -496,6 +496,36 @@ void Core::otherOperation()
 
     std::cout << "Pixels copied to leaves: " << copiedPixels
               << " / " << static_cast<std::size_t>(width) * height << '\n';
+              
+        const std::string outputPrefix = fileName.substr(0, fileName.size() - 4) + "_leaf_";
+    int savedLeaves = 0;
+
+    for (const auto& quadrant : root.children)
+    {
+        for (const auto& leaf : quadrant->children)
+        {
+            const std::string outputName = outputPrefix + std::to_string(leaf->x)
+                                         + "_" + std::to_string(leaf->y) + ".bmp";
+
+            TinyImageJM outputImage(outputName);
+            outputImage.setNewImagePointerWithOldRemoval(
+                leaf->pixels.release(), leaf->width, leaf->height);
+
+            const int result = outputImage.saveImageToDisk(outputName);
+
+            if (result == 0)
+            {
+                savedLeaves++;
+            }
+            else
+            {
+                std::cout << outputName
+                          << (result == -1 ? " already exists.\n" : " could not be saved.\n");
+            }
+        }
+    }
+
+    std::cout << "Saved BMP files: " << savedLeaves << " / 16\n";
 }
 
 void Core::printPending(std::string p_what, std::string p_needs)
