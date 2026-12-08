@@ -10,6 +10,7 @@ Core::Core()
     height = 0;
     image = nullptr;
     pixelsInA = 0;
+    pixelsInC = 0;
     hashTableD = nullptr;
     pixelsInD = 0;
 }
@@ -49,7 +50,7 @@ void Core::run()
 
         buildStackA();                   // DS A, stack, one node per pixel
         buildListOfListsB();             // DS B, one list per row
-        // SPRINT 3: buildListOfTablesC();  DS C, one hash table per row
+        buildListOfTablesC();            // DS C, one hash table per row
         buildTableD();                   // DS D, one hash table for the whole image
         // All four keep pointers to the same pixel objects, which Core owns.
 
@@ -325,6 +326,66 @@ void Core::buildListOfListsB()
 
     std::cout << "  stack A:       " << restored << " pixels pushed back, A is unchanged"
               << std::endl;
+}
+
+// DS C: a list of hash tables, one table per row of the image.
+//
+// The same ADT as DS D, used a second time with a different size. A row holds
+// as many pixels as the image is wide, a few hundred to a few thousand, so a
+// table of 769 buckets per row would be almost empty and the list would carry
+// hundreds of thousands of unused pointers. 127 is a prime number well below
+// the 766 possible sums: the array per row stays small and the chains stay
+// short. Different sums do share a bucket at this size, which is why every
+// search compares the real sum again, exactly as in DS D.
+//
+// C is filled from B and creates no new pixel objects. Walking B row by row
+// also gives every table its pixels in the order of the image.
+void Core::buildListOfTablesC()
+{
+    Chrono chrono;
+    const int bucketsPerRow = 127;
+    int longestChain = 0;
+
+    std::cout << std::endl << "--- DS C: one hash table per row ---" << std::endl;
+
+    chrono.start();
+
+    for (RowList* row = imageListB.getFirstRow(); row != nullptr; row = row->getNextRow())
+    {
+        HashTableDS* table = tableListC.addRow(bucketsPerRow);
+
+        for (ListNode* node = row->getFirstNode(); node != nullptr; node = node->getNext())
+        {
+            table->insert(node->getPixel());
+            pixelsInC++;
+        }
+    }
+
+    long long nanos = chrono.elapsedNanos();
+
+    // The worst case of a search in C is the longest chain of any of its rows.
+    for (TableNode* row = tableListC.getFirstRow(); row != nullptr; row = row->getNext())
+    {
+        int chain = row->getTable()->getLongestChain();
+
+        if (chain > longestChain)
+        {
+            longestChain = chain;
+        }
+    }
+
+    std::cout << "  rows:          " << tableListC.getRowCount() << std::endl;
+    std::cout << "  pixels stored: " << pixelsInC << std::endl;
+    std::cout << "  time:          " << nanos << " ns" << std::endl;
+
+    if (pixelsInC > 0)
+    {
+        std::cout << "  per pixel:     " << (nanos / pixelsInC) << " ns" << std::endl;
+    }
+
+    std::cout << "  buckets:       " << bucketsPerRow << " per row" << std::endl;
+    std::cout << "  longest chain: " << longestChain
+              << " pixels (worst case of a search in one row)" << std::endl;
 }
 
 // DS D: one hash table holding every pixel of the image, with the sum R+G+B as

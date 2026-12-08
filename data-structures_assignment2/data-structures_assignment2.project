@@ -112,6 +112,10 @@
     <File Name="HashNode.cpp"/>
     <File Name="HashTableDS.hpp"/>
     <File Name="HashTableDS.cpp"/>
+    <File Name="TableNode.hpp"/>
+    <File Name="TableNode.cpp"/>
+    <File Name="TableListDS.hpp"/>
+    <File Name="TableListDS.cpp"/>
     <VirtualDirectory Name="peque-image-manager">
       <File Name="peque-image-manager/TinyImageJM.hpp"/>
       <File Name="peque-image-manager/TinyImageJM.cpp"/>

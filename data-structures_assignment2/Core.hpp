@@ -9,6 +9,7 @@
 #include "HashTableDS.hpp"
 #include "ImageList.hpp"
 #include "StackDS.hpp"
+#include "TableListDS.hpp"
 #include "peque-image-manager/RGBPixelXY.hpp"
 #include "peque-image-manager/TinyImageJM.hpp"
 
@@ -30,6 +31,8 @@ class Core
     StackDS stackA;         // DS A: every pixel, pushed row by row
     long long pixelsInA;    // counted while A is built, the stack keeps no size
     ImageList imageListB;   // DS B: one list per row, the pixels of the row inside
+    TableListDS tableListC; // DS C: one hash table per row of the image
+    long long pixelsInC;    // counted while C is built
     HashTableDS* hashTableD; // DS D: one hash table with every pixel of the image
     long long pixelsInD;    // counted while D is built
 
@@ -40,6 +43,7 @@ class Core
     void scanPixels();                        // baseline measurement, see Core.cpp
     void buildStackA();                       // DS A
     void buildListOfListsB();                 // DS B, filled from A
+    void buildListOfTablesC();                // DS C, filled from B
     void buildTableD();                       // DS D, filled from B
 
     // ---- stage 2: menu ----------------------------------------------------
