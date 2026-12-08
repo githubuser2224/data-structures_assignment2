@@ -13,6 +13,11 @@ Core::Core()
     pixelsInC = 0;
     hashTableD = nullptr;
     pixelsInD = 0;
+    baselineNanos = 0;
+    buildTimeA = 0;
+    buildTimeB = 0;
+    buildTimeC = 0;
+    buildTimeD = 0;
 }
 
 // This destructor is the "clean all allocated memory" of menu option 4. The
@@ -52,6 +57,7 @@ void Core::run()
         buildListOfListsB();             // DS B, one list per row
         buildListOfTablesC();            // DS C, one hash table per row
         buildTableD();                   // DS D, one hash table for the whole image
+        showBuildTimes();                // the four times next to each other
         // All four keep pointers to the same pixel objects, which Core owns.
 
         showMenu();
@@ -184,6 +190,7 @@ void Core::scanPixels()
     }
 
     long long nanos = chrono.elapsedNanos();
+    baselineNanos = nanos;
 
     std::cout << "  pixels read:   " << pixelCount << std::endl;
     std::cout << "  time:          " << nanos << " ns" << std::endl;
@@ -224,6 +231,7 @@ void Core::buildStackA()
     }
 
     long long nanos = chrono.elapsedNanos();
+    buildTimeA = nanos;
     RGBPixelXY* topPixel = stackA.top();
 
     std::cout << "  pixels pushed: " << pixelsInA << std::endl;
@@ -294,6 +302,7 @@ void Core::buildListOfListsB()
     }
 
     long long nanos = chrono.elapsedNanos();
+    buildTimeB = nanos;
     RowList* firstRow = imageListB.getFirstRow();
 
     std::cout << "  rows:          " << imageListB.getNumRows() << std::endl;
@@ -362,6 +371,7 @@ void Core::buildListOfTablesC()
     }
 
     long long nanos = chrono.elapsedNanos();
+    buildTimeC = nanos;
 
     // The worst case of a search in C is the longest chain of any of its rows.
     for (TableNode* row = tableListC.getFirstRow(); row != nullptr; row = row->getNext())
@@ -421,6 +431,7 @@ void Core::buildTableD()
     }
 
     long long nanos = chrono.elapsedNanos();
+    buildTimeD = nanos;
 
     std::cout << "  pixels stored: " << pixelsInD << std::endl;
     std::cout << "  time:          " << nanos << " ns" << std::endl;
@@ -437,6 +448,45 @@ void Core::buildTableD()
               << " of " << hashTableD->getBucketCount() << std::endl;
     std::cout << "  longest chain: " << hashTableD->getLongestChain()
               << " pixels (worst case of a search)" << std::endl;
+}
+
+// The four build times of stage 1 next to each other. The assignment asks for
+// the time of the creation of every structure, and only side by side do the
+// numbers say anything: the baseline is the same walk over the pixels without
+// storing them, so the difference between it and a structure is what that
+// structure costs on top of simply reading the image.
+//
+// A also pays for creating the pixel objects, which is why it looks expensive
+// although a push is the cheapest operation here. B pays for a node per pixel
+// and for moving the pixels through a temporary stack. C and D only add one
+// node per pixel to a chain, so they are the cheapest of the four.
+void Core::showBuildTimes()
+{
+    std::cout << std::endl << "--- stage 1 finished: time to build each structure ---"
+              << std::endl;
+    std::cout << "  pixels: " << pixelsInA << std::endl;
+    std::cout << "  " << std::setw(4) << "DS" << std::setw(24) << "what it is"
+              << std::setw(16) << "total (ns)" << std::setw(12) << "ns/pixel" << std::endl;
+
+    printTimeRow("-", "reading only, no DS", baselineNanos);
+    printTimeRow("A", "stack", buildTimeA);
+    printTimeRow("B", "list of lists", buildTimeB);
+    printTimeRow("C", "list of hash tables", buildTimeC);
+    printTimeRow("D", "hash table", buildTimeD);
+}
+
+// One line of that table. Kept apart so the table itself stays readable.
+void Core::printTimeRow(std::string p_name, std::string p_what, long long p_nanos)
+{
+    long long perPixel = 0;
+
+    if (pixelsInA > 0)
+    {
+        perPixel = p_nanos / pixelsInA;
+    }
+
+    std::cout << "  " << std::setw(4) << p_name << std::setw(24) << p_what
+              << std::setw(16) << p_nanos << std::setw(12) << perPixel << std::endl;
 }
 
 // The pixel objects are shared by all the data structures, so exactly one place

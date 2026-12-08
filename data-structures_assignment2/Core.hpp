@@ -2,6 +2,7 @@
 #define CORE_HPP
 
 #include <cctype>    // tolower()
+#include <iomanip>   // setw() for the table of build times
 #include <iostream>
 #include <string>
 
@@ -36,6 +37,14 @@ class Core
     HashTableDS* hashTableD; // DS D: one hash table with every pixel of the image
     long long pixelsInD;    // counted while D is built
 
+    // the four build times of stage 1 and the pure reading time, all in
+    // nanoseconds, kept so that they can be compared in one table
+    long long baselineNanos;
+    long long buildTimeA;
+    long long buildTimeB;
+    long long buildTimeC;
+    long long buildTimeD;
+
     // ---- stage 1: image loading ------------------------------------------
     bool askImageAndLoad();                   // asks until a BMP really loads
     bool hasBmpExtension(std::string p_name);  // only BMP images are accepted
@@ -45,6 +54,8 @@ class Core
     void buildListOfListsB();                 // DS B, filled from A
     void buildListOfTablesC();                // DS C, filled from B
     void buildTableD();                       // DS D, filled from B
+    void showBuildTimes();                    // the four times next to each other
+    void printTimeRow(std::string p_name, std::string p_what, long long p_nanos);
 
     // ---- stage 2: menu ----------------------------------------------------
     void showMenu();
