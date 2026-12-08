@@ -6,6 +6,7 @@
 #include <string>
 
 #include "Chrono.hpp"
+#include "HashTableDS.hpp"
 #include "ImageList.hpp"
 #include "StackDS.hpp"
 #include "peque-image-manager/RGBPixelXY.hpp"
@@ -29,6 +30,8 @@ class Core
     StackDS stackA;         // DS A: every pixel, pushed row by row
     long long pixelsInA;    // counted while A is built, the stack keeps no size
     ImageList imageListB;   // DS B: one list per row, the pixels of the row inside
+    HashTableDS* hashTableD; // DS D: one hash table with every pixel of the image
+    long long pixelsInD;    // counted while D is built
 
     // ---- stage 1: image loading ------------------------------------------
     bool askImageAndLoad();                   // asks until a BMP really loads
@@ -37,6 +40,7 @@ class Core
     void scanPixels();                        // baseline measurement, see Core.cpp
     void buildStackA();                       // DS A
     void buildListOfListsB();                 // DS B, filled from A
+    void buildTableD();                       // DS D, filled from B
 
     // ---- stage 2: menu ----------------------------------------------------
     void showMenu();

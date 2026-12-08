@@ -10,6 +10,8 @@ Core::Core()
     height = 0;
     image = nullptr;
     pixelsInA = 0;
+    hashTableD = nullptr;
+    pixelsInD = 0;
 }
 
 // This destructor is the "clean all allocated memory" of menu option 4. The
@@ -18,6 +20,12 @@ Core::Core()
 Core::~Core()
 {
     releasePixels();
+
+    if (hashTableD != nullptr)
+    {
+        delete hashTableD;    // deletes the chains of the table, not the pixels
+        hashTableD = nullptr;
+    }
 
     if (image != nullptr)
     {
@@ -42,7 +50,7 @@ void Core::run()
         buildStackA();                   // DS A, stack, one node per pixel
         buildListOfListsB();             // DS B, one list per row
         // SPRINT 3: buildListOfTablesC();  DS C, one hash table per row
-        // SPRINT 3: buildTableD();         DS D, one hash table for the image
+        buildTableD();                   // DS D, one hash table for the whole image
         // All four keep pointers to the same pixel objects, which Core owns.
 
         showMenu();
@@ -317,6 +325,57 @@ void Core::buildListOfListsB()
 
     std::cout << "  stack A:       " << restored << " pixels pushed back, A is unchanged"
               << std::endl;
+}
+
+// DS D: one hash table holding every pixel of the image, with the sum R+G+B as
+// the key.
+//
+// The size is 769 buckets. The sum of three bytes is a value from 0 to 765, so
+// 766 different keys exist, and 769 is the first prime number above that. With
+// a table that large the remainder of the division is the key itself, so two
+// different sums never share a bucket and a search only ever walks pixels that
+// really have the sum that was asked for. The price is one array of 769 entries,
+// which is nothing next to the pixels themselves.
+//
+// D is filled from B and creates no new pixel objects: the list of lists can be
+// walked in reading order without changing it, so the table ends up holding the
+// pixels of every row in the order they appear in the image.
+void Core::buildTableD()
+{
+    Chrono chrono;
+    const int bucketCount = 769;
+
+    std::cout << std::endl << "--- DS D: hash table over the whole image ---" << std::endl;
+
+    chrono.start();
+    hashTableD = new HashTableDS(bucketCount);
+
+    for (RowList* row = imageListB.getFirstRow(); row != nullptr; row = row->getNextRow())
+    {
+        for (ListNode* node = row->getFirstNode(); node != nullptr; node = node->getNext())
+        {
+            hashTableD->insert(node->getPixel());
+            pixelsInD++;
+        }
+    }
+
+    long long nanos = chrono.elapsedNanos();
+
+    std::cout << "  pixels stored: " << pixelsInD << std::endl;
+    std::cout << "  time:          " << nanos << " ns" << std::endl;
+
+    if (pixelsInD > 0)
+    {
+        std::cout << "  per pixel:     " << (nanos / pixelsInD) << " ns" << std::endl;
+    }
+
+    // These two numbers justify the size of the table in the documentation: how
+    // many of the 766 possible sums the image really uses, and how many pixels
+    // a search has to walk in the worst case.
+    std::cout << "  buckets used:  " << hashTableD->getUsedBuckets()
+              << " of " << hashTableD->getBucketCount() << std::endl;
+    std::cout << "  longest chain: " << hashTableD->getLongestChain()
+              << " pixels (worst case of a search)" << std::endl;
 }
 
 // The pixel objects are shared by all the data structures, so exactly one place
