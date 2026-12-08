@@ -548,10 +548,106 @@ void Core::showMenu()
     std::cout << std::endl << "Exit chosen." << std::endl;
 }
 
+// Menu option 1. The user gives three colour components, and the program looks
+// for the first pixel whose sum R+G+B is the same, once in every structure, and
+// reports what each one found and how long it took.
+//
+// The sum is the criterion, not the three components on their own: the lecturer
+// confirmed that reading on 30 November. (10, 20, 30) and (30, 20, 10) are
+// therefore both answers for the sum 60.
+//
+// The four structures do not have to find the same pixel, and that is the point
+// of the comparison. A is searched from its top, which is the end of the image,
+// while B, C and D are searched in reading order. The times differ even more
+// than the results: B walks the pixels one by one, C only the chain of that sum
+// in every row, and D a single chain.
 void Core::searchInAllStructures()
 {
-    printPending("Search in A, B, C and D with one time measurement per structure",
-                 "the four data structures of stage 1");
+    int red = askNumber("  R (0-255): ", 0, 255);
+    int green = askNumber("  G (0-255): ", 0, 255);
+    int blue = askNumber("  B (0-255): ", 0, 255);
+    int target = red + green + blue;
+    Chrono chrono;
+    RGBPixelXY* found = nullptr;
+    long long nanos = 0;
+
+    std::cout << std::endl << "--- search for the first pixel with R+G+B = " << target
+              << " ---" << std::endl;
+    std::cout << "  " << std::setw(4) << "DS" << std::setw(26) << "first pixel found"
+              << std::setw(16) << "time (ns)" << std::endl;
+
+    chrono.start();
+    found = stackA.findFirst(target);
+    nanos = chrono.elapsedNanos();
+    printSearchResult("A", found, nanos);
+
+    chrono.start();
+    found = findFirstInB(target);
+    nanos = chrono.elapsedNanos();
+    printSearchResult("B", found, nanos);
+
+    chrono.start();
+    found = tableListC.findFirst(target);
+    nanos = chrono.elapsedNanos();
+    printSearchResult("C", found, nanos);
+
+    chrono.start();
+    found = hashTableD->findFirst(target);
+    nanos = chrono.elapsedNanos();
+    printSearchResult("D", found, nanos);
+}
+
+// DS B is a plain list of lists, so it has no search of its own: walking it is
+// the job of whoever needs the pixels, and here that is Core. Row by row and
+// inside a row pixel by pixel, which is the reading order of the image.
+RGBPixelXY* Core::findFirstInB(int p_sum)
+{
+    RGBPixelXY* result = nullptr;
+    RowList* row = imageListB.getFirstRow();
+
+    while (row != nullptr && result == nullptr)
+    {
+        ListNode* node = row->getFirstNode();
+
+        while (node != nullptr && result == nullptr)
+        {
+            RGBPixelXY* pixel = node->getPixel();
+            int sum = (int)pixel->getR() + (int)pixel->getG() + (int)pixel->getB();
+
+            if (sum == p_sum)
+            {
+                result = pixel;
+            }
+            else
+            {
+                node = node->getNext();
+            }
+        }
+
+        row = row->getNextRow();
+    }
+
+    return result;
+}
+
+// One line of the result table of menu option 1. The text of the pixel is built
+// first and then printed in one column, so that the table stays aligned whether
+// a pixel was found or not.
+void Core::printSearchResult(std::string p_name, RGBPixelXY* p_pixel, long long p_nanos)
+{
+    std::string text = "not found";
+
+    if (p_pixel != nullptr)
+    {
+        text = "(" + std::to_string(p_pixel->getX()) + ", "
+             + std::to_string(p_pixel->getY()) + ") RGB "
+             + std::to_string((int)p_pixel->getR()) + "/"
+             + std::to_string((int)p_pixel->getG()) + "/"
+             + std::to_string((int)p_pixel->getB());
+    }
+
+    std::cout << "  " << std::setw(4) << p_name << std::setw(26) << text
+              << std::setw(16) << p_nanos << std::endl;
 }
 
 void Core::searchInListOfTables()

@@ -27,6 +27,10 @@ public:
     RGBPixelXY* pop();                // takes the top pixel out and deletes its node
     RGBPixelXY* top();                // reads the top pixel and leaves it there
     bool isEmpty();
+
+    // First pixel with that sum R+G+B, counted from the top of the stack.
+    // nullptr when the stack holds no such pixel. The stack is not changed.
+    RGBPixelXY* findFirst(int p_sum);
 };
 
 #endif // STACKDS_HPP
