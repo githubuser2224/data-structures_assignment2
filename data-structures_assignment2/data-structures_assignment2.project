@@ -116,6 +116,10 @@
     <File Name="TableNode.cpp"/>
     <File Name="TableListDS.hpp"/>
     <File Name="TableListDS.cpp"/>
+    <File Name="TreeNode.hpp"/>
+    <File Name="TreeNode.cpp"/>
+    <File Name="BinaryTreeDS.hpp"/>
+    <File Name="BinaryTreeDS.cpp"/>
     <VirtualDirectory Name="peque-image-manager">
       <File Name="peque-image-manager/TinyImageJM.hpp"/>
       <File Name="peque-image-manager/TinyImageJM.cpp"/>
