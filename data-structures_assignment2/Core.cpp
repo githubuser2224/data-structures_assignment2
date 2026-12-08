@@ -650,10 +650,39 @@ void Core::printSearchResult(std::string p_name, RGBPixelXY* p_pixel, long long 
               << std::setw(16) << p_nanos << std::endl;
 }
 
+// Walk C in row order and insert every matching pixel into the tree.
+void Core::buildTreeFromC(int p_sum)
+{
+    for (TableNode* row = tableListC.getFirstRow(); row != nullptr; row = row->getNext())
+    {
+        HashTableDS* table = row->getTable();
+
+        // One chain can contain pixels with several different sums.
+        for (HashNode* node = table->getChain(p_sum); node != nullptr; node = node->getNext())
+        {
+            RGBPixelXY* pixel = node->getPixel();
+
+            if (table->sumOfPixel(pixel) == p_sum)
+            {
+                treeT.insert(pixel);
+            }
+        }
+    }
+}
+
 void Core::searchInListOfTables()
 {
-    printPending("Search in C and insertion of the pixels found into the tree T",
-                 "DS C and the binary search tree");
+    const int red = askNumber("  R (0-255): ", 0, 255);
+    const int green = askNumber("  G (0-255): ", 0, 255);
+    const int blue = askNumber("  B (0-255): ", 0, 255);
+
+    if (!std::cin.eof())
+    {
+        // Clear the old nodes before starting a new search.
+        treeT.clear();
+        buildTreeFromC(red + green + blue);
+        std::cout << "  Tree pixels: " << treeT.getSize() << '\n';
+    }
 }
 
 namespace

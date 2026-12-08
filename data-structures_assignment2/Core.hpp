@@ -11,6 +11,7 @@
 #include "ImageList.hpp"
 #include "StackDS.hpp"
 #include "TableListDS.hpp"
+#include "BinaryTreeDS.hpp"
 #include "peque-image-manager/RGBPixelXY.hpp"
 #include "peque-image-manager/TinyImageJM.hpp"
 
@@ -33,6 +34,7 @@ class Core
     long long pixelsInA;    // counted while A is built, the stack keeps no size
     ImageList imageListB;   // DS B: one list per row, the pixels of the row inside
     TableListDS tableListC; // DS C: one hash table per row of the image
+    BinaryTreeDS treeT;
     long long pixelsInC;    // counted while C is built
     HashTableDS* hashTableD; // DS D: one hash table with every pixel of the image
     long long pixelsInD;    // counted while D is built
@@ -62,6 +64,7 @@ class Core
     void searchInAllStructures();   // option 1: the same search in A, B, C and D
     RGBPixelXY* findFirstInB(int p_sum);   // B has no search of its own
     void printSearchResult(std::string p_name, RGBPixelXY* p_pixel, long long p_nanos);
+    void buildTreeFromC(int p_sum);
     void searchInListOfTables();    // option 2: needs C, builds the tree T
     void otherOperation();          // option 3: assigned by the teacher
     void printPending(std::string p_what, std::string p_needs);
