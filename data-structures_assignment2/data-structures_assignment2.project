@@ -120,6 +120,10 @@
     <File Name="TreeNode.cpp"/>
     <File Name="BinaryTreeDS.hpp"/>
     <File Name="BinaryTreeDS.cpp"/>
+    <File Name="QuadNode.hpp"/>
+    <File Name="QuadNode.cpp"/>
+    <File Name="QuadTreeDS.hpp"/>
+    <File Name="QuadTreeDS.cpp"/>
     <VirtualDirectory Name="peque-image-manager">
       <File Name="peque-image-manager/TinyImageJM.hpp"/>
       <File Name="peque-image-manager/TinyImageJM.cpp"/>
