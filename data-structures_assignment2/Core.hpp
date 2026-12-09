@@ -64,7 +64,9 @@ class Core
     void searchInAllStructures();   // option 1: the same search in A, B, C and D
     RGBPixelXY* findFirstInB(int p_sum);   // B has no search of its own
     void printSearchResult(std::string p_name, RGBPixelXY* p_pixel, long long p_nanos);
-    void buildTreeFromC(int p_sum);
+    long long buildTreeFromC(int p_sum);
+    void printTree();
+    void printTreeNode(TreeNode* p_node);
     void searchInListOfTables();    // option 2: needs C, builds the tree T
     void otherOperation();          // option 3: assigned by the teacher
     void printPending(std::string p_what, std::string p_needs);

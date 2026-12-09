@@ -650,23 +650,63 @@ void Core::printSearchResult(std::string p_name, RGBPixelXY* p_pixel, long long 
               << std::setw(16) << p_nanos << std::endl;
 }
 
-// Walk C in row order and insert every matching pixel into the tree.
-void Core::buildTreeFromC(int p_sum)
+// Walk C in row order and time only the insertions into T.
+long long Core::buildTreeFromC(int p_sum)
 {
+    Chrono timer;
+    long long totalInsertNanos = 0;
+
     for (TableNode* row = tableListC.getFirstRow(); row != nullptr; row = row->getNext())
     {
         HashTableDS* table = row->getTable();
 
-        // One chain can contain pixels with several different sums.
+        // A chain can contain pixels with several different sums.
         for (HashNode* node = table->getChain(p_sum); node != nullptr; node = node->getNext())
         {
             RGBPixelXY* pixel = node->getPixel();
 
             if (table->sumOfPixel(pixel) == p_sum)
             {
+                timer.start();
                 treeT.insert(pixel);
+                totalInsertNanos += timer.elapsedNanos();
             }
         }
+    }
+
+    return totalInsertNanos;
+}
+
+void Core::printTreeNode(TreeNode* p_node)
+{
+    if (p_node == nullptr)
+    {
+        std::cout << "-";
+    }
+    else
+    {
+        RGBPixelXY* pixel = p_node->getPixel();
+        std::cout << '(' << pixel->getX() << ',' << pixel->getY() << ')';
+    }
+}
+
+// Print child links so the tree structure is visible without recursion.
+void Core::printTree()
+{
+    std::cout << "  Tree root: ";
+    printTreeNode(treeT.getRoot());
+    std::cout << "  |  Height: " << treeT.getHeight() << '\n';
+
+    for (TreeNode* node = treeT.getFirstInOrder(); node != nullptr;
+         node = treeT.getNextInOrder(node))
+    {
+        std::cout << "  ";
+        printTreeNode(node);
+        std::cout << " -> L: ";
+        printTreeNode(node->getLeft());
+        std::cout << ", R: ";
+        printTreeNode(node->getRight());
+        std::cout << '\n';
     }
 }
 
@@ -678,12 +718,27 @@ void Core::searchInListOfTables()
 
     if (!std::cin.eof())
     {
-        // Clear the old nodes before starting a new search.
         treeT.clear();
-        buildTreeFromC(red + green + blue);
-        std::cout << "  Tree pixels: " << treeT.getSize() << '\n';
+        const long long totalNanos = buildTreeFromC(red + green + blue);
+        const long long count = treeT.getSize();
+
+        std::cout << "  Tree pixels: " << count << '\n';
+        std::cout << "  Total insertion time: " << totalNanos << " ns\n";
+
+        if (count > 0)
+        {
+            const double averageNanos = static_cast<double>(totalNanos) / count;
+            std::cout << "  Average per insertion: " << averageNanos << " ns\n";
+        }
+        else
+        {
+            std::cout << "  Average per insertion: n/a\n";
+        }
+
+        printTree();
     }
 }
+
 
 namespace
 {
