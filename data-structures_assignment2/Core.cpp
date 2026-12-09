@@ -739,21 +739,6 @@ void Core::searchInListOfTables()
     }
 }
 
-void Core::searchInListOfTables()
-{
-    const int red = askNumber("  R (0-255): ", 0, 255);
-    const int green = askNumber("  G (0-255): ", 0, 255);
-    const int blue = askNumber("  B (0-255): ", 0, 255);
-
-    if (!std::cin.eof())
-    {
-        // Clear the old nodes before starting a new search.
-        treeT.clear();
-        buildTreeFromC(red + green + blue);
-        std::cout << "  Tree pixels: " << treeT.getSize() << '\n';
-    }
-}
-
 namespace
 {
 struct QuadrantNode
