@@ -1,6 +1,4 @@
-#include <cstdlib>
 #include "Core.hpp"
-#include <memory>
 
 // Nothing is loaded when the object is created.
 Core::Core()
@@ -739,138 +737,115 @@ void Core::searchInListOfTables()
     }
 }
 
-namespace
-{
-struct QuadrantNode
-{
-    unsigned int x;
-    unsigned int y;
-    unsigned int width;
-    unsigned int height;
-    std::unique_ptr<QuadrantNode> children[4];
-    std::unique_ptr<unsigned char, decltype(&std::free)> pixels{nullptr, &std::free};
-
-    QuadrantNode(unsigned int x, unsigned int y,
-                 unsigned int width, unsigned int height)
-        : x(x), y(y), width(width), height(height)
-    {
-    }
-};
-
-bool splitQuadrant(QuadrantNode& node)
-{
-    if (node.width < 2 || node.height < 2)
-    {
-        return false;
-    }
-
-    const unsigned int left = node.width / 2;
-    const unsigned int top = node.height / 2;
-    const unsigned int right = node.width - left;
-    const unsigned int bottom = node.height - top;
-
-    node.children[0].reset(new QuadrantNode(node.x, node.y, left, top));
-    node.children[1].reset(new QuadrantNode(node.x + left, node.y, right, top));
-    node.children[2].reset(new QuadrantNode(node.x, node.y + top, left, bottom));
-    node.children[3].reset(new QuadrantNode(node.x + left, node.y + top, right, bottom));
-
-    return true;
-}
-QuadrantNode& quadrantForPixel(QuadrantNode& node, unsigned int x, unsigned int y)
-{
-    const int column = x < node.children[1]->x ? 0 : 1;
-    const int row = y < node.children[2]->y ? 0 : 1;
-    return *node.children[row * 2 + column];
-}
-}
-
 void Core::otherOperation()
 {
-    QuadrantNode root(0, 0, width, height);
+    QuadTreeDS tree;
 
-    if (!splitQuadrant(root))
+    if (!tree.build(width, height))
     {
-        std::cout << "Image is too small to split into four quadrants.\n";
-        return;
+        std::cout << (width < 2 || height < 2
+                      ? "Image is too small to split into four quadrants.\n"
+                      : "Image is too small for two levels of subdivision.\n");
     }
-
-    for (auto& child : root.children)
+    else if (prepareLeafImages(tree) && copyPixelsToLeaves(tree))
     {
-        if (!splitQuadrant(*child))
+        saveLeafImages(tree);
+    }
+}
+
+bool Core::prepareLeafImages(const QuadTreeDS& p_tree)
+{
+    bool ready = true;
+    QuadNode* root = p_tree.getRoot();
+
+    for (int i = 0; i < 16 && ready; i++)
+    {
+        QuadNode* leaf = root->getChild(i / 4)->getChild(i % 4);
+        ready = leaf->allocatePixels();
+
+        if (ready)
         {
-            std::cout << "Image is too small for two levels of subdivision.\n";
-            return;
-        }
-
-        for (const auto& leaf : child->children)
-        {
-            const std::size_t pixelCount =
-                static_cast<std::size_t>(leaf->width) * leaf->height;
-            leaf->pixels.reset(static_cast<unsigned char*>(std::calloc(pixelCount, 3)));
-
-            if (!leaf->pixels)
-            {
-                std::cout << "Could not allocate memory for a leaf image.\n";
-                return;
-            }
-
-            std::cout << "  Leaf at (" << leaf->x << ", " << leaf->y << "): "
-                      << leaf->width << " x " << leaf->height << '\n';
+            std::cout << "  Leaf at (" << leaf->getX() << ", " << leaf->getY()
+                      << "): " << leaf->getWidth() << " x " << leaf->getHeight() << '\n';
         }
     }
 
+    if (!ready)
+    {
+        std::cout << "Could not allocate memory for a leaf image.\n";
+    }
+
+    return ready;
+}
+
+bool Core::copyPixelsToLeaves(const QuadTreeDS& p_tree)
+{
+    bool copied = true;
     std::size_t copiedPixels = 0;
 
-    for (RowList* row = imageListB.getFirstRow(); row != nullptr; row = row->getNextRow())
+    // B supplies the existing pixels in reading order.
+    for (RowList* row = imageListB.getFirstRow(); row != nullptr && copied;
+         row = row->getNextRow())
     {
-        for (ListNode* node = row->getFirstNode(); node != nullptr; node = node->getNext())
+        for (ListNode* node = row->getFirstNode(); node != nullptr && copied;
+             node = node->getNext())
         {
             RGBPixelXY* pixel = node->getPixel();
             const unsigned int x = pixel->getX();
             const unsigned int y = pixel->getY();
+            QuadNode* leaf = p_tree.getLeaf(x, y);
 
-            QuadrantNode& quadrant = quadrantForPixel(root, x, y);
-            QuadrantNode& leaf = quadrantForPixel(quadrant, x, y);
-
-            if (!pixel->setIntoRaw(leaf.pixels.get(), leaf.width, leaf.height,
-                                   x - leaf.x, y - leaf.y))
+            // Convert image coordinates into coordinates relative to the leaf.
+            copied = leaf != nullptr &&
+                     pixel->setIntoRaw(leaf->getPixels(), leaf->getWidth(), leaf->getHeight(),
+                                       x - leaf->getX(), y - leaf->getY());
+            if (copied)
             {
-                std::cout << "Could not copy a pixel into its leaf image.\n";
-                return;
+                copiedPixels++;
             }
-
-            copiedPixels++;
         }
     }
 
-    std::cout << "Pixels copied to leaves: " << copiedPixels
-              << " / " << static_cast<std::size_t>(width) * height << '\n';
-              
-        const std::string outputPrefix = fileName.substr(0, fileName.size() - 4) + "_leaf_";
+    if (copied)
+    {
+        std::cout << "Pixels copied to leaves: " << copiedPixels
+                  << " / " << static_cast<std::size_t>(width) * height << '\n';
+    }
+    else
+    {
+        std::cout << "Could not copy a pixel into its leaf image.\n";
+    }
+
+    return copied;
+}
+
+void Core::saveLeafImages(const QuadTreeDS& p_tree)
+{
+    const std::string prefix = fileName.substr(0, fileName.size() - 4) + "_leaf_";
+    QuadNode* root = p_tree.getRoot();
     int savedLeaves = 0;
 
-    for (const auto& quadrant : root.children)
+    for (int i = 0; i < 16; i++)
     {
-        for (const auto& leaf : quadrant->children)
+        QuadNode* leaf = root->getChild(i / 4)->getChild(i % 4);
+        const std::string outputName = prefix + std::to_string(leaf->getX())
+                                     + "_" + std::to_string(leaf->getY()) + ".bmp";
+        TinyImageJM outputImage(outputName);
+
+        // TinyImageJM takes ownership and frees the buffer.
+        outputImage.setNewImagePointerWithOldRemoval(
+            leaf->releasePixels(), leaf->getWidth(), leaf->getHeight());
+
+        const int result = outputImage.saveImageToDisk(outputName);
+
+        if (result == 0)
         {
-            const std::string outputName = outputPrefix + std::to_string(leaf->x)
-                                         + "_" + std::to_string(leaf->y) + ".bmp";
-
-            TinyImageJM outputImage(outputName);
-            outputImage.setNewImagePointerWithOldRemoval(
-                leaf->pixels.release(), leaf->width, leaf->height);
-
-            const int result = outputImage.saveImageToDisk(outputName);
-
-            if (result == 0)
-            {
-                savedLeaves++;
-            }
-            else
-            {
-                std::cout << outputName
-                          << (result == -1 ? " already exists.\n" : " could not be saved.\n");
-            }
+            savedLeaves++;
+        }
+        else
+        {
+            std::cout << outputName
+                      << (result == -1 ? " already exists.\n" : " could not be saved.\n");
         }
     }
 

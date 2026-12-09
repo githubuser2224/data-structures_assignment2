@@ -12,6 +12,7 @@
 #include "StackDS.hpp"
 #include "TableListDS.hpp"
 #include "BinaryTreeDS.hpp"
+#include "QuadTreeDS.hpp"
 #include "peque-image-manager/RGBPixelXY.hpp"
 #include "peque-image-manager/TinyImageJM.hpp"
 
@@ -69,6 +70,9 @@ class Core
     void printTreeNode(TreeNode* p_node);
     void searchInListOfTables();    // option 2: needs C, builds the tree T
     void otherOperation();          // option 3: assigned by the teacher
+    bool prepareLeafImages(const QuadTreeDS& p_tree);
+    bool copyPixelsToLeaves(const QuadTreeDS& p_tree);
+    void saveLeafImages(const QuadTreeDS& p_tree);
     void printPending(std::string p_what, std::string p_needs);
 
     // ---- memory ------------------------------------------------------------
