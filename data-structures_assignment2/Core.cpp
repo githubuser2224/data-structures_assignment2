@@ -523,7 +523,7 @@ void Core::showMenu()
         std::cout << "  1. Search the first pixel with a given R+G+B in A, B, C and D"
                   << std::endl;
         std::cout << "  2. Search in C and build the ordered binary tree T" << std::endl;
-        std::cout << "  3. Other (operation assigned by the teacher)" << std::endl;
+        std::cout << "  3. Export image quadrants as BMP files" << std::endl;
         std::cout << "  4. Exit" << std::endl;
 
         option = askNumber("  Option: ", 1, 4);
@@ -852,11 +852,6 @@ void Core::saveLeafImages(const QuadTreeDS& p_tree)
     std::cout << "Saved BMP files: " << savedLeaves << " / 16\n";
 }
 
-void Core::printPending(std::string p_what, std::string p_needs)
-{
-    std::cout << "  not implemented yet: " << p_what << std::endl;
-    std::cout << "  waiting for: " << p_needs << std::endl;
-}
 
 // Asks for a number and does not give up until it is inside the range. Letters
 // are cleared from cin, end of input counts as the last option, which is Exit.

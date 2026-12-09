@@ -73,8 +73,6 @@ class Core
     bool prepareLeafImages(const QuadTreeDS& p_tree);
     bool copyPixelsToLeaves(const QuadTreeDS& p_tree);
     void saveLeafImages(const QuadTreeDS& p_tree);
-    void printPending(std::string p_what, std::string p_needs);
-
     // ---- memory ------------------------------------------------------------
     void releasePixels();   // deletes the pixel objects, exactly once each
 
