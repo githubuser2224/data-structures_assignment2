@@ -753,9 +753,15 @@ void Core::searchInListOfTables()
     }
 }
 
+// Menu option 3, the operation assigned to this group. The time of the data
+// structure itself is measured like the time of A, B, C and D: building the two
+// levels of the quad tree and copying every pixel of DS B into its leaf. Writing
+// the sixteen files is file access and not work of the structure, so it is
+// measured apart and the two numbers are not added up.
 void Core::otherOperation()
 {
     QuadTreeDS tree;
+    Chrono chrono;
 
     if (!tree.build(width, height))
     {
@@ -765,7 +771,14 @@ void Core::otherOperation()
     }
     else if (prepareLeafImages(tree) && copyPixelsToLeaves(tree))
     {
+        long long buildNanos = chrono.elapsedNanos();
+
+        chrono.start();
         saveLeafImages(tree);
+
+        std::cout << "  quad tree and pixel copy: " << buildNanos << " ns" << std::endl;
+        std::cout << "  writing the 16 files:     " << chrono.elapsedNanos() << " ns"
+                  << std::endl;
     }
 }
 
@@ -848,6 +861,11 @@ void Core::saveLeafImages(const QuadTreeDS& p_tree)
                                      + "_" + std::to_string(leaf->getY()) + ".bmp";
         TinyImageJM outputImage(outputName);
 
+        // The library refuses to write a file that is already there, so a second
+        // run of this option would save nothing at all. The file of an earlier
+        // run is removed first, which makes the option repeatable.
+        std::remove(outputName.c_str());
+
         // TinyImageJM takes ownership and frees the buffer.
         outputImage.setNewImagePointerWithOldRemoval(
             leaf->releasePixels(), leaf->getWidth(), leaf->getHeight());
@@ -860,12 +878,12 @@ void Core::saveLeafImages(const QuadTreeDS& p_tree)
         }
         else
         {
-            std::cout << outputName
-                      << (result == -1 ? " already exists.\n" : " could not be saved.\n");
+            std::cout << "  " << outputName << " could not be saved.\n";
         }
     }
 
-    std::cout << "Saved BMP files: " << savedLeaves << " / 16\n";
+    std::cout << "  Saved BMP files: " << savedLeaves << " / 16"
+              << " (a file of an earlier run is replaced)\n";
 }
 
 

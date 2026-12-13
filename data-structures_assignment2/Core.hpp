@@ -2,6 +2,7 @@
 #define CORE_HPP
 
 #include <cctype>    // tolower()
+#include <cstdio>    // remove(), to replace an output file of an earlier run
 #include <iomanip>   // setw() for the table of build times
 #include <iostream>
 #include <string>
