@@ -1,5 +1,14 @@
 # Data Structures — Lab Assignment 2
 
+**Universidad de Alcalá, Fall 2026 — group G3**
+
+| Member | Student ID |
+| --- | --- |
+| Kaito Snezhko | 52407400 |
+| Ana Gasperov | 116931401 |
+
+Lecturer: José María Gutiérrez Martínez.
+
 This C++ program loads a 24-bit BMP image and stores its pixels in four data
 structures: a stack (A), a list of row lists (B), a list of per-row hash
 tables (C), and one hash table for the entire image (D).
