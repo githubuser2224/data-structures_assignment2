@@ -689,13 +689,22 @@ void Core::printTreeNode(TreeNode* p_node)
 }
 
 // Print child links so the tree structure is visible without recursion.
+//
+// Only the first nodes are listed. A frequent sum fills the tree with hundreds
+// of thousands of pixels, and one line each would bury every other number of the
+// program in the terminal. The assignment asks for output that shows the
+// behaviour and stays readable, so the shape is shown by the root, the height
+// and the first nodes in order, and the rest is counted.
 void Core::printTree()
 {
+    const long long maxLines = 20;
+    long long printed = 0;
+
     std::cout << "  Tree root: ";
     printTreeNode(treeT.getRoot());
     std::cout << "  |  Height: " << treeT.getHeight() << '\n';
 
-    for (TreeNode* node = treeT.getFirstInOrder(); node != nullptr;
+    for (TreeNode* node = treeT.getFirstInOrder(); node != nullptr && printed < maxLines;
          node = treeT.getNextInOrder(node))
     {
         std::cout << "  ";
@@ -705,6 +714,13 @@ void Core::printTree()
         std::cout << ", R: ";
         printTreeNode(node->getRight());
         std::cout << '\n';
+        printed++;
+    }
+
+    if (treeT.getSize() > maxLines)
+    {
+        std::cout << "  ... and " << (treeT.getSize() - maxLines)
+                  << " more nodes, walked in order of x and then y\n";
     }
 }
 
