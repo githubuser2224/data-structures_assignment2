@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="520" viewBox="0 0 980 520" font-family="Calibri, Arial, sans-serif">
+<defs>
+<marker id="a" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><path d="M0,0 L9,3.5 L0,7 z" fill="#1F3864"/></marker>
+<marker id="ao" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><path d="M0,0 L9,3.5 L0,7 z" fill="#B45309"/></marker>
+<marker id="hollow" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#fff" stroke="#1F3864"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<text x="20" y="34" font-size="20" font-weight="bold" fill="#1F3864">DS B — list of lists, representation in memory</text>
+<text x="20" y="58" font-size="14" fill="#555">A row is at the same time the node of the outer list: it points to its pixels and to the next row.</text>
+
+<rect x="30" y="92" width="120" height="56" fill="#EEF2F7" stroke="#1F3864" stroke-width="1.5"/>
+<text x="90" y="114" font-size="14" text-anchor="middle">firstRow</text>
+<text x="90" y="136" font-size="14" text-anchor="middle">lastRow</text>
+<line x1="150" y1="112" x2="196" y2="112" stroke="#1F3864" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="200" y="92" width="150" height="56" fill="#FFFFFF" stroke="#1F3864" stroke-width="1.5"/>
+<text x="275" y="114" font-size="14" text-anchor="middle">row y = 0</text>
+<text x="275" y="134" font-size="13" text-anchor="middle" fill="#555">first · last · size</text>
+<line x1="350" y1="120" x2="398" y2="120" stroke="#1F3864" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="275" y1="148" x2="275" y2="200" stroke="#1F3864" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="400" y="100" width="120" height="40" fill="#FFFFFF" stroke="#1F3864" stroke-width="1.5"/>
+<line x1="470" y1="100" x2="470" y2="140" stroke="#1F3864" stroke-width="1.5"/>
+<text x="435" y="125" font-size="13" text-anchor="middle">(0, 0)</text>
+<line x1="520" y1="120" x2="548" y2="120" stroke="#1F3864" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="550" y="100" width="120" height="40" fill="#FFFFFF" stroke="#1F3864" stroke-width="1.5"/>
+<line x1="620" y1="100" x2="620" y2="140" stroke="#1F3864" stroke-width="1.5"/>
+<text x="585" y="125" font-size="13" text-anchor="middle">(1, 0)</text>
+<line x1="670" y1="120" x2="698" y2="120" stroke="#1F3864" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="700" y="100" width="120" height="40" fill="#FFFFFF" stroke="#1F3864" stroke-width="1.5"/>
+<line x1="770" y1="100" x2="770" y2="140" stroke="#1F3864" stroke-width="1.5"/>
+<text x="735" y="125" font-size="13" text-anchor="middle">(2, 0)</text>
+<line x1="820" y1="120" x2="848" y2="120" stroke="#1F3864" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="866" y="126" font-size="18" fill="#555">⋯</text>
+<rect x="200" y="256" width="150" height="56" fill="#FFFFFF" stroke="#1F3864" stroke-width="1.5"/>
+<text x="275" y="278" font-size="14" text-anchor="middle">row y = 1</text>
+<text x="275" y="298" font-size="13" text-anchor="middle" fill="#555">first · last · size</text>
+<line x1="350" y1="284" x2="398" y2="284" stroke="#1F3864" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="275" y1="312" x2="275" y2="364" stroke="#1F3864" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="400" y="264" width="120" height="40" fill="#FFFFFF" stroke="#1F3864" stroke-width="1.5"/>
+<line x1="470" y1="264" x2="470" y2="304" stroke="#1F3864" stroke-width="1.5"/>
+<text x="435" y="289" font-size="13" text-anchor="middle">(0, 1)</text>
+<line x1="520" y1="284" x2="548" y2="284" stroke="#1F3864" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="550" y="264" width="120" height="40" fill="#FFFFFF" stroke="#1F3864" stroke-width="1.5"/>
+<line x1="620" y1="264" x2="620" y2="304" stroke="#1F3864" stroke-width="1.5"/>
+<text x="585" y="289" font-size="13" text-anchor="middle">(1, 1)</text>
+<line x1="670" y1="284" x2="698" y2="284" stroke="#1F3864" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="700" y="264" width="120" height="40" fill="#FFFFFF" stroke="#1F3864" stroke-width="1.5"/>
+<line x1="770" y1="264" x2="770" y2="304" stroke="#1F3864" stroke-width="1.5"/>
+<text x="735" y="289" font-size="13" text-anchor="middle">(2, 1)</text>
+<line x1="820" y1="284" x2="848" y2="284" stroke="#1F3864" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="866" y="290" font-size="18" fill="#555">⋯</text>
+<text x="275" y="440" font-size="22" text-anchor="middle" fill="#555">⋮</text>
+<text x="30" y="476" font-size="14" fill="#1F3864">the last pointer of a row makes insertEnd O(1): filling a row of W pixels costs O(W), not O(W²)</text>
+<text x="30" y="498" font-size="14" fill="#B45309">every node points at the same pixel objects the stack A already holds — nothing is copied</text>
+</svg>

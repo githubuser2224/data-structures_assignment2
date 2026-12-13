@@ -133,6 +133,8 @@
   </VirtualDirectory>
   <VirtualDirectory Name="docs">
     <File Name="PROGRESS.md"/>
+    <File Name="docs/README.md"/>
+    <File Name="docs/DOCUMENTATION.md"/>
   </VirtualDirectory>
   <VirtualDirectory Name="test-images">
     <File Name="small.bmp"/>

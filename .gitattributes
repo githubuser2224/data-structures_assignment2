@@ -3,6 +3,7 @@
 * text=auto eol=lf
 
 *.bmp  binary
+*.png  binary
 *.pdf  binary
 *.pptx binary
 *.docx binary
