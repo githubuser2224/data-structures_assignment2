@@ -60,6 +60,7 @@ Enter a BMP filename at the prompt.
 | `pad-test-150x100.bmp` | 150 × 100 |
 | `small.bmp` | 800 × 800 |
 | `mid.bmp` | 1108 × 1108 |
+| `odd-801x533.bmp` | 801 × 533 — the width is not a multiple of 4, so every row is padded |
 
 For a quick check, load `pad-test-150x100.bmp`. With option 2, enter `10`,
 `20` and `90` to get `Tree pixels: 148`. With option 3, expect
