@@ -5,19 +5,15 @@ Everything that is handed in besides the source code.
 | File | What it is |
 | --- | --- |
 | `Documentation-Assignment2.docx` | the document of the assignment: analysis, design, implementation, review, references |
-| `DOCUMENTATION.md` | the same content in plain text, shorter, for reading in the repository |
 | `Documentation-Assignment2.pdf` | the document exported as PDF — the format that is handed in |
-| `Presentation-Assignment2.pdf` | the slides of the presentation session, 14 pages |
-| `diagrams/` | the seven diagrams, as SVG to edit and as PNG as they appear in the document |
+| `DOCUMENTATION.md` | the same content in plain text, shorter, for reading in the repository |
+| `Presentation-Assignment2.pptx` | the slides, 14 of them, with the speaker notes |
+| `Presentation-Assignment2.pdf` | the slides exported as PDF — the format that is handed in |
 
-The diagrams were drawn by us for this assignment:
-
-1. DS A, the stack, in memory
-2. DS B, the list of lists, in memory
-3. the hash table of DS D and of every row of DS C, with the two kinds of collision
-4. DS T, the ordered binary tree, with the parent pointers
-5. the use case diagram
-6. the class diagram
-7. the source files and their includes
+The document has no drawings. Every structure is explained in words instead:
+what the structure itself holds, what one node holds, where a walk starts and
+how it steps to the next node. Sections 2.1 to 2.3 do that for DS A, DS B, the
+hash table of DS C and DS D, DS T and the quad tree, and then for the use
+cases and for the way the classes are connected to each other.
 
 `../PROGRESS.md` is the log of who did what on which day.

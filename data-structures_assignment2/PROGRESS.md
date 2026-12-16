@@ -1,6 +1,43 @@
 # Progress log
 
-Last updated: **13 December 2026**. Newest day on top.
+Last updated: **16 December 2026**. Newest day on top.
+
+## 16 December 2026 — Kaito
+
+Worked on: getting the repository ready to be handed in as a ZIP.
+
+### Done
+
+1. **The document explains the structures in words instead of in drawings.** Section 2.1
+   now describes DS A, DS B, the hash table of DS C and DS D, DS T and the quad tree one
+   after the other: what the structure itself holds, what one node holds, where a walk
+   starts and how it steps on. Section 2.2 lists the four use cases and says why three of
+   them need a loaded image, 2.3 says which class owns and deletes what and which only
+   points at a pixel, and 3.1 says in which direction the includes point. The eight
+   drawings that were there before are gone, and so is the folder that held them.
+2. **The slides in the repository** — `docs/Presentation-Assignment2.pptx`, fourteen
+   slides with the speaker notes and the page number on each one. The two slides that
+   carried a drawing now carry a table with the same content.
+3. **README as the cover of the hand-in** — the address of the repository and a table
+   that says where the code, the document and the presentation are. One sentence about
+   menu option 3 was wrong since the option became repeatable: an output file of an
+   earlier run is replaced, not skipped.
+4. **Checked the ZIP** — built the archive of the tracked files exactly as GitHub
+   serves it, unpacked it in an empty folder and built the program there: no warnings,
+   and the menu runs. Well below the 100 MB that Blackboard takes.
+
+### State
+
+The repository holds everything that is handed in except the two PDF exports.
+
+### Open
+
+- Export `docs/Documentation-Assignment2.pdf` and `docs/Presentation-Assignment2.pdf`,
+  and hand the ZIP in by **18 December, 11:00**. One attempt only.
+- Invite the GitHub user `josemgut` to the repository. Only the owner can do that.
+- Presentation the same day at 12:00 in the lab, both of us for the same amount of time.
+
+---
 
 ## 13 December 2026 — Kaito
 
@@ -27,11 +64,10 @@ checked by hand: one function, one return per method, no globals, no STL contain
 input or output in a data structure, every `.cpp` includes only its own `.hpp`, every file
 registered in the CodeLite project.
 
-### Open
+### Open at the time
 
 - Documentation and presentation as PDF, in the ZIP, by **18 December, 11:00**.
-- Presentation the same day at 12:00 in the lab. Both of us speak the same amount of time,
-  so we both need to be able to explain the other half.
+- The box diagram of the quad tree was still missing from the document.
 
 ---
 
