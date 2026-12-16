@@ -7,6 +7,7 @@ Everything that is handed in besides the source code.
 | `Documentation-Assignment2.docx` | the document of the assignment: analysis, design, implementation, review, references |
 | `DOCUMENTATION.md` | the same content in plain text, shorter, for reading in the repository |
 | `Presentation-Assignment2.pptx` | the slides, 14 of them, with the speaker notes |
+| `Presentation-Assignment2.pdf` | the same slides as PDF — the only format accepted for the presentation |
 
 The document has no drawings. Every structure is explained in words instead:
 what the structure itself holds, what one node holds, where a walk starts and
